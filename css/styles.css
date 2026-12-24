@@ -493,3 +493,63 @@ tr:hover td { background: rgba(255,255,255,0.02); }
   table { color: #000 !important; min-width: 0; }
   th, td { border-bottom: 1px solid #999 !important; }
 }
+
+/* ───────────── PARCHE RESPONSIVE MÓVIL (CRONÓMETRO + GRILLA) ───────────── */
+@media (max-width: 768px) {
+  .countdown-box {
+    padding: 12px 10px;
+  }
+  .countdown-timer {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .cd-sep {
+    display: none;
+  }
+  .cd-item {
+    min-width: 0;
+    padding: 8px 4px;
+  }
+  .cd-item span {
+    font-size: 1.15rem;
+  }
+  .cd-item small {
+    font-size: 0.6rem;
+    letter-spacing: 0;
+  }
+
+  .numbers-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    padding-right: 0;
+  }
+  .num-btn {
+    min-width: 0;
+    padding: 8px 2px;
+    overflow: hidden;
+  }
+  .num-btn .status {
+    font-size: 0.5rem;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Margen inferior para que la barra flotante de Safari no tape el final */
+  main.container {
+    padding-bottom: 84px;
+  }
+}
+
+@media (max-width: 400px) {
+  .numbers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .num-btn .status {
+    font-size: 0.56rem;
+  }
+}
+
