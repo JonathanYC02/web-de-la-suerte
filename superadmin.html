@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperAdmin — WEB DE LA SUERTE</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="preloader">
+    <div class="preloader-box">
+      <div class="preloader-icon">🍀</div>
+      <div class="preloader-title">WEB DE LA SUERTE</div>
+      <div class="preloader-bar"><div class="preloader-fill"></div></div>
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="brand">🍀 WEB DE LA SUERTE — SuperAdmin</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="index.html" class="btn-outline" style="text-decoration:none;">Inicio</a>
+      <button class="btn-outline" onclick="API.clearSession();location.href='login.html'">Salir</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="layout-grid">
+      <!-- Crear organizador -->
+      <div class="card card-glow">
+        <h3 style="color:var(--gold-light);margin-bottom:12px;">Crear Organizador</h3>
+        <div class="form-group"><label>Nombre completo</label><input class="input" id="orgNombre" /></div>
+        <div class="form-group"><label>Teléfono / WhatsApp</label><input class="input" id="orgTelefono" /></div>
+        <button class="btn-gold" onclick="crearOrganizador()">Generar Usuario y Contraseña</button>
+        <div id="credencialesOut" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- Lista organizadores -->
+      <div class="card">
+        <h3>Organizadores</h3>
+        <div id="listaOrganizadores" style="margin-top:12px;">Cargando...</div>
+      </div>
+    </div>
+
+    <!-- Gestión de Rifas -->
+    <div class="card card-glow" style="margin-top:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3>Rifas Registradas</h3>
+        <button class="btn-outline" onclick="limpiarCanceladas()">🧹 Limpiar canceladas</button>
+      </div>
+      <div style="overflow-x:auto;margin-top:12px;">
+        <table id="tablaRifas">
+          <thead>
+            <tr>
+              <th>ID Rifa</th>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Números</th>
+              <th>Vendidos</th>
+              <th>Reservados</th>
+              <th>Premios</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer"></div>
+  <div id="modalContainer" style="display:none;"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/superadmin.js"></script>
+</body>
+</html>

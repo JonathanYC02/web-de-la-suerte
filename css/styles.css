@@ -1,0 +1,486 @@
+/* ============================================================
+   WEB DE LA SUERTE — styles.css (Completo, depurado y responsive)
+   ============================================================ */
+
+:root {
+  --bg-main: #0a1020;
+  --bg-card: #111a2e;
+  --bg-card-2: #17233d;
+  --gold: #eab308;
+  --gold-light: #facc15;
+  --gold-glow: rgba(234, 179, 8, 0.25);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --green: #10b981;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --border: rgba(234, 179, 8, 0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: radial-gradient(circle at top center, #14223f 0%, #0a1020 70%);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ───────────── NAVBAR ───────────── */
+.navbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px;
+  background: rgba(10, 16, 32, 0.92);
+  border-bottom: 1px solid rgba(234, 179, 8, 0.18);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(8px);
+  flex-wrap: wrap; gap: 12px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; letter-spacing: 1px; color: var(--gold-light);
+  font-size: 1.15rem; text-decoration: none;
+}
+.brand-icon { font-size: 1.4rem; }
+.nav-links { display: flex; gap: 24px; align-items: center; }
+.nav-links a {
+  color: var(--muted); text-decoration: none; font-size: 0.95rem;
+  padding-bottom: 4px; border-bottom: 2px solid transparent; transition: 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--gold-light); border-bottom-color: var(--gold-light);
+}
+
+/* ───────────── BOTONES ───────────── */
+.btn-gold {
+  background: linear-gradient(135deg, #facc15, #eab308);
+  color: #0a1020; font-weight: 700; border: none; border-radius: 10px;
+  padding: 10px 18px; cursor: pointer; text-decoration: none; font-size: 0.9rem;
+  transition: transform 0.15s, box-shadow 0.15s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(234,179,8,0.35); }
+.btn-gold:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-outline {
+  background: transparent; color: var(--gold-light); border: 1px solid var(--border);
+  padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-outline:hover { background: rgba(234,179,8,0.1); }
+
+.btn-green {
+  background: var(--green); color: #052e16; font-weight: 700; border: none;
+  border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 0.85rem;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-danger {
+  background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4);
+  border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 0.85rem;
+}
+
+/* ───────────── CONTENEDOR Y GRID ───────────── */
+.container { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+.hero { margin-bottom: 28px; }
+.hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.15; }
+.hero h1 .gold { color: var(--gold-light); }
+.hero-sub { color: var(--muted); max-width: 600px; margin-top: 10px; }
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+}
+.layout-grid > div { min-width: 0; }
+
+/* ───────────── TARJETAS ───────────── */
+.card {
+  background: linear-gradient(180deg, #131e36 0%, #0f172a 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  position: relative;
+}
+.card-glow {
+  border-color: rgba(234, 179, 8, 0.55);
+  box-shadow: 0 0 0 1px rgba(234,179,8,0.2), 0 0 28px rgba(234,179,8,0.14);
+}
+
+/* ───────────── CABECERA RIFA ───────────── */
+.rifa-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.rifa-title { font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 900; letter-spacing: -0.02em; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-activa { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+.badge-finalizada { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+.rifa-meta { display: flex; gap: 18px; color: var(--muted); font-size: 0.9rem; margin: 10px 0 14px; flex-wrap: wrap; }
+.rifa-desc { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 16px; }
+
+/* ───────────── CRONÓMETRO DE SORTEO ───────────── */
+.countdown-box {
+  background: rgba(234, 179, 8, 0.08);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.countdown-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.countdown-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cd-item {
+  background: #0b1222;
+  border: 1px solid rgba(234, 179, 8, 0.28);
+  border-radius: 10px;
+  min-width: 64px;
+  padding: 8px 10px;
+}
+.cd-item span {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.1;
+}
+.cd-item small {
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.cd-sep {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--gold-light);
+}
+.countdown-date {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* ───────────── BARRA DE PROGRESO ───────────── */
+.progress-wrap { margin-bottom: 18px; }
+.progress-bar {
+  width: 100%; height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, #eab308, #facc15);
+  border-radius: 999px; transition: width 0.4s ease;
+}
+.progress-text { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+/* ───────────── CUADRÍCULA DE NÚMEROS ───────────── */
+.numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.num-btn {
+  background: #18243f;
+  border: 1px solid #2a3a5e;
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--text);
+}
+.num-btn .num { font-weight: 800; font-size: 1rem; display: block; }
+.num-btn .status { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; display: block; }
+
+.num-btn.disponible { border-color: rgba(234,179,8,0.35); }
+.num-btn.disponible .status { color: #facc15; }
+.num-btn.disponible:hover { transform: translateY(-2px); border-color: var(--gold-light); box-shadow: 0 4px 14px rgba(234,179,8,0.25); }
+
+.num-btn.reservado {
+  background: rgba(245, 158, 11, 0.14); border-color: rgba(245,158,11,0.5);
+  cursor: not-allowed;
+}
+.num-btn.reservado .status { color: #fbbf24; }
+
+.num-btn.vendido {
+  background: rgba(239, 68, 68, 0.14); border-color: rgba(239,68,68,0.45);
+  cursor: not-allowed; opacity: 0.85;
+}
+.num-btn.vendido .status { color: #f87171; }
+
+.num-btn.seleccionado {
+  background: rgba(16, 185, 129, 0.25); border-color: #10b981;
+  box-shadow: 0 0 12px rgba(16,185,129,0.35);
+}
+.num-btn.seleccionado .status { color: #34d399; }
+
+/* ───────────── CARRITO ───────────── */
+.cart-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; min-height: 36px; }
+.chip {
+  background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+  padding: 4px 10px; font-size: 0.85rem; font-weight: 700; color: var(--gold-light);
+}
+.cart-total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 8px;
+}
+.cart-total { font-size: 1.35rem; font-weight: 800; color: var(--gold-light); }
+
+/* ───────────── FORMULARIOS ───────────── */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+.input, select, textarea {
+  width: 100%; background: #0f172a; border: 1px solid #2a3a5e; border-radius: 10px;
+  padding: 11px 14px; color: var(--text); font-size: 0.95rem; outline: none;
+  transition: border-color 0.2s;
+}
+.input:focus, textarea:focus { border-color: var(--gold-light); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ───────────── RULETA DE SORTEO (INFINITA SIN HUECOS) ───────────── */
+.ruleta-wrap {
+  margin-top: 24px; padding: 20px;
+  background: linear-gradient(180deg, #101a33 0%, #0b1222 100%);
+  border: 1px solid var(--border); border-radius: 16px;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  box-shadow: inset 0 0 30px rgba(234,179,8,0.06);
+}
+.ruleta-marquee {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+.ruleta-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  padding: 14px 0;
+  min-height: 90px;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+.ruleta-track.animating {
+  animation: ruletaScroll var(--ruleta-dur, 28s) linear infinite;
+}
+.ruleta-track.animating:hover {
+  animation-play-state: paused;
+}
+.ruleta-track.finalizada {
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+@keyframes ruletaScroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.ruleta-item {
+  flex: 0 0 auto;
+  min-width: 68px;
+  height: 68px;
+  display: flex; align-items: center; justify-content: center;
+  background: #17233d; border: 1px solid rgba(234,179,8,0.25); border-radius: 12px;
+  font-weight: 800; font-size: 1.25rem; color: var(--muted); transition: all 0.15s;
+}
+.ruleta-item.active {
+  background: rgba(234,179,8,0.18); border: 2px solid var(--gold-light);
+  color: #fff; transform: scale(1.08); box-shadow: 0 0 20px rgba(234,179,8,0.45);
+}
+
+/* ───────────── TABLAS HISTORIAL ───────────── */
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); }
+th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ───────────── LOGIN ───────────── */
+.login-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.login-card { width: 100%; max-width: 420px; }
+
+/* ───────────── PRELOADER ───────────── */
+#preloader {
+  position: fixed; inset: 0; background: #0a1020; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.5s ease;
+}
+#preloader.hidden { opacity: 0; pointer-events: none; }
+.preloader-box { text-align: center; }
+.preloader-icon { font-size: 3rem; animation: pulse 1.2s infinite; }
+.preloader-title { color: var(--gold-light); font-weight: 800; letter-spacing: 2px; margin: 10px 0; }
+.preloader-bar { width: 200px; height: 4px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 0 auto; }
+.preloader-fill { width: 40%; height: 100%; background: var(--gold-light); animation: slide 1s infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+
+/* ───────────── TOASTS ───────────── */
+#toastContainer { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: #111a2e; border: 1px solid var(--gold); color: #fff;
+  padding: 12px 18px; border-radius: 10px; font-size: 0.88rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4); transition: opacity 0.4s;
+}
+.toast.success { border-color: var(--green); }
+.toast.error { border-color: var(--red); }
+
+/* ───────────── TARJETAS LANDING ───────────── */
+.rifas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.rifa-card { cursor: pointer; transition: transform 0.2s, border-color 0.2s; overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+.rifa-card:hover { transform: translateY(-4px); border-color: var(--gold-light); }
+.rifa-card-img { width: 100%; height: 150px; object-fit: cover; background: #17233d; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+.rifa-card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+.rifa-card-body h3 { margin: 8px 0 6px; font-size: 1.1rem; }
+.rifa-card-body p { font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+.rifa-card-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--gold-light); }
+
+.section { margin: 40px 0; }
+.section-title { font-size: 1.4rem; margin-bottom: 18px; color: var(--gold-light); }
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.step-num { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #0a1020; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+
+/* ───────────── MODALES ───────────── */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+  display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px;
+}
+.modal-box { max-width: 520px; width: 100%; }
+
+/* ========== MEJORAS VISUALES CLIENTE / RULETA ========== */
+.rifa-hero-card { overflow: hidden; padding: 0; }
+.rifa-hero-card > *:not(#rifaImagenBox) { padding-left: 22px; padding-right: 22px; }
+.rifa-hero-card #rifaImagenBox { width: 100%; margin: 0; }
+.rifa-banner-img {
+  width: 100%; max-height: 230px; object-fit: cover; display: block;
+  border-bottom: 1px solid var(--border);
+}
+
+.rifa-stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0;
+}
+.rifa-stat-box {
+  background: #0d1528; border: 1px solid rgba(234,179,8,0.22);
+  border-radius: 12px; padding: 10px 8px; text-align: center;
+}
+.rifa-stat-box .stat-icon { font-size: 1.1rem; display: block; }
+.rifa-stat-box strong { display: block; font-size: 1.05rem; color: var(--gold-light); margin-top: 2px; }
+.rifa-stat-box small { font-size: 0.7rem; color: var(--muted); }
+
+.grid-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+
+.ruleta-header {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px; margin-bottom: 8px; text-align: left;
+}
+.ruleta-header h3 { font-size: 1.05rem; color: var(--gold-light); }
+.ruleta-caption { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+.carrito-card {
+  border-color: rgba(234,179,8,0.4);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45), 0 0 22px rgba(234,179,8,0.1);
+}
+.carrito-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 800; font-size: 1.02rem; margin-bottom: 10px;
+}
+.btn-sm { padding: 4px 10px; font-size: 0.75rem; }
+
+.btn-whatsapp {
+  width: 100%; justify-content: center; padding: 13px 18px;
+  font-size: 0.98rem; border-radius: 12px;
+  box-shadow: 0 6px 22px rgba(234,179,8,0.35);
+}
+.btn-whatsapp:hover { box-shadow: 0 8px 26px rgba(234,179,8,0.5); }
+
+.trust-box {
+  display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 12px;
+  background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25);
+  border-radius: 10px; font-size: 0.78rem; color: #a7f3d0;
+}
+.trust-box span { font-size: 1.1rem; }
+
+.ganadores-title { color: var(--gold-light); font-weight: 900; margin-bottom: 12px; }
+.ganador-card { text-align: center; padding: 18px; margin-bottom: 12px; }
+.ganador-puesto { color: var(--gold-light); font-weight: 800; font-size: 0.9rem; letter-spacing: 0.5px; }
+.ganador-numero {
+  font-size: 2.2rem; font-weight: 900; color: #fff; margin: 4px 0;
+  text-shadow: 0 0 18px rgba(234,179,8,0.5);
+}
+.ganador-nombre { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 10px; }
+
+/* ============================================================
+   RESPONSIVE — TABLET Y MÓVIL
+   ============================================================ */
+@media (max-width: 1024px) {
+  .navbar { padding: 14px 20px; }
+  .nav-links { gap: 16px; }
+  .layout-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+@media (max-width: 960px) {
+  .layout-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .navbar { padding: 12px 16px; }
+  .nav-links { order: 3; width: 100%; justify-content: center; gap: 14px; padding-top: 6px; border-top: 1px solid rgba(234,179,8,0.15); }
+  .container { padding: 20px 14px; }
+  .card { padding: 16px; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .numbers-grid { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; max-height: 360px; }
+  .num-btn { padding: 8px 4px; }
+  .num-btn .num { font-size: 0.9rem; }
+  .num-btn .status { font-size: 0.54rem; }
+  .ruleta-wrap { padding: 14px; }
+  .ruleta-track { gap: 8px; min-height: 74px; }
+  .ruleta-item { min-width: 54px; height: 54px; font-size: 1rem; }
+  table { font-size: 0.78rem; }
+  th, td { padding: 8px 8px; }
+  #toastContainer { left: 12px; right: 12px; bottom: 14px; }
+  .toast { font-size: 0.82rem; padding: 10px 14px; }
+}
+@media (max-width: 600px) {
+  .rifa-stats-row { grid-template-columns: repeat(2, 1fr); }
+  .rifa-hero-card > *:not(#rifaImagenBox) { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 480px) {
+  .hero h1 { font-size: 1.45rem; }
+  .numbers-grid { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+  .num-btn .num { font-size: 0.82rem; }
+  .cart-total { font-size: 1.15rem; }
+  .ruleta-item { min-width: 48px; height: 48px; font-size: 0.9rem; }
+}
+
+/* ───────────── IMPRESIÓN / PDF ───────────── */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .navbar, .no-print, .btn-gold, .btn-outline, .btn-green, .btn-danger, #preloader, #toastContainer, #modalContainer { display: none !important; }
+  .card { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; color: #000 !important; }
+  table { color: #000 !important; }
+  th, td { border-bottom: 1px solid #999 !important; }
+}

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Organizador — WEB DE LA SUERTE</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <style>
+    .org-hero-title {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--gold-light);
+      line-height: 1.15;
+    }
+    .org-venta-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-top: 14px;
+    }
+    .org-sorteo-card {
+      margin-top: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.10), rgba(234, 179, 8, 0.04));
+      border: 1px solid rgba(250, 204, 21, 0.30);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .org-sorteo-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .org-sorteo-info strong {
+      color: var(--gold-light);
+      font-size: 0.98rem;
+    }
+    .org-sorteo-info span {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .org-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .org-kpi {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .org-kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .org-kpi-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-top: 4px;
+      color: #fff;
+    }
+    .org-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .org-section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ganador-org-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 215, 0, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.28);
+      margin-top: 10px;
+    }
+    .hist-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-xs {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      border-radius: 7px;
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader">
+    <div class="preloader-box">
+      <div class="preloader-icon">🍀</div>
+      <div class="preloader-title">WEB DE LA SUERTE</div>
+      <div class="preloader-bar"><div class="preloader-fill"></div></div>
+    </div>
+  </div>
+
+  <nav class="navbar no-print">
+    <div class="brand">🍀 Panel Organizador</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-outline" onclick="window.print()">🖨 Descargar PDF Historial</button>
+      <button class="btn-outline" onclick="API.clearSession();location.href='login.html'">Salir</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Formulario de creación de rifa (inmutable) -->
+    <div id="sinRifaBox" class="card card-glow" style="display:none;margin-bottom:20px;">
+      <h3 class="org-section-title" style="color:var(--gold-light);margin-bottom:14px;">
+        ✨ Crear mi Rifa (una vez creada no se puede modificar)
+      </h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre de la Rifa</label>
+          <input class="input" id="newNombre" placeholder="Ej. Gran Rifa de Fidelidad — Frutillas" />
+        </div>
+        <div class="form-group">
+          <label>Precio por número (USD — usa 0 para rifa gratuita)</label>
+          <input class="input" id="newPrecio" type="number" step="0.01" min="0" value="0" placeholder="0.00" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cantidad de números (1–500)</label>
+          <input class="input" id="newCantidad" type="number" min="1" max="500" placeholder="100" />
+        </div>
+        <div class="form-group">
+          <label>Cantidad de Premios / Puestos (1–10)</label>
+          <input class="input" id="newPremios" type="number" min="1" max="10" value="5" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha y Hora del Sorteo</label>
+          <input class="input" id="newFechaSorteo" type="datetime-local" />
+        </div>
+        <div class="form-group">
+          <label>Límite de números por persona (0 = sin límite)</label>
+          <input class="input" id="newLimitePersona" type="number" min="0" max="500" value="2" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>WhatsApp Organizador (código país sin +, ej. 593991234567)</label>
+          <input class="input" id="newWhatsapp" placeholder="593991234567" />
+        </div>
+        <div class="form-group">
+          <label>URL Imagen del Premio (Google Drive / Imgur)</label>
+          <input class="input" id="newImagen" placeholder="https://..." />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Descripción de la rifa</label>
+        <textarea class="input" id="newDesc" rows="2" placeholder="Describe el premio y las condiciones..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Banco</label>
+          <input class="input" id="newBanco" placeholder="Banco Pichincha" />
+        </div>
+        <div class="form-group">
+          <label>Número de Cuenta</label>
+          <input class="input" id="newCuenta" placeholder="2200123456" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cédula / RUC</label>
+          <input class="input" id="newCedula" placeholder="1712345678" />
+        </div>
+        <div class="form-group">
+          <label>Titular de la Cuenta</label>
+          <input class="input" id="newTitular" placeholder="FrutiMerca" />
+        </div>
+      </div>
+
+      <button class="btn-gold" onclick="crearRifa()">🚀 Crear Rifa Inmutable</button>
+    </div>
+
+    <!-- Panel cuando ya existe rifa -->
+    <div id="panelRifa" style="display:none;">
+      <div class="card card-glow" style="margin-bottom:20px;">
+        <div>
+          <h2 id="adminRifaNombre" class="org-hero-title"></h2>
+          <div id="adminRifaMeta" style="color:var(--muted);font-size:0.95rem;margin-top:6px;font-weight:600;"></div>
+        </div>
+
+        <!-- Barra de venta física -->
+        <div class="no-print org-venta-bar">
+          <input class="input" id="fisNumero" placeholder="Nº" style="width:80px;" />
+          <input class="input" id="fisNombre" placeholder="Nombre comprador" style="width:170px;" />
+          <input class="input" id="fisTelefono" placeholder="Teléfono" style="width:140px;" />
+          <button class="btn-green" onclick="registrarFisica()">Agregar venta física</button>
+        </div>
+
+        <!-- Contenedor independiente para Ejecutar Sorteo -->
+        <div class="no-print org-sorteo-card" id="sorteoBox">
+          <div class="org-sorteo-info">
+            <strong>Zona de Sorteo Oficial</strong>
+            <span>Elige a los ganadores al azar entre los números confirmados como vendidos.</span>
+          </div>
+          <button class="btn-gold" onclick="ejecutarSorteo()">🎲 Ejecutar Sorteo</button>
+        </div>
+
+        <div class="org-kpis">
+          <div class="org-kpi">
+            <div class="org-kpi-label">🟢 Disponibles</div>
+            <div class="org-kpi-val" id="kpiDisponibles">0</div>
+          </div>
+          <div class="org-kpi">
+            <div class="org-kpi-label">🟠 Reservados</div>
+            <div class="org-kpi-val" id="kpiReservados">0</div>
+          </div>
+          <div class="org-kpi">
+            <div class="org-kpi-label">✅ Vendidos</div>
+            <div class="org-kpi-val" id="kpiVendidos">0</div>
+          </div>
+          <div class="org-kpi">
+            <div class="org-kpi-label">💰 Recaudación Est.</div>
+            <div class="org-kpi-val" id="kpiRecaudacion">$0.00</div>
+          </div>
+          <div class="org-kpi">
+            <div class="org-kpi-label">⏳ Tiempo Restante</div>
+            <div class="org-kpi-val" id="kpiCountdown">--:--:--</div>
+          </div>
+        </div>
+
+        <div id="resultadoSorteoBox" style="display:none;margin-top:16px;"></div>
+        <div id="ganadoresNotificarBox" class="no-print" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="org-toolbar">
+          <div>
+            <h3 class="org-section-title">🎟️ Cuadrícula de Números</h3>
+            <p style="color:var(--muted);font-size:0.88rem;margin:4px 0 0;">
+              Haz clic en un número <strong>reservado</strong> para aceptar o cancelar uno por uno. Las confirmaciones y cancelaciones rápidas se gestionan en el historial.
+            </p>
+          </div>
+          <button class="btn-green no-print" id="btnConfirmarTodas" onclick="confirmarTodasReservas()">
+            ✅ Confirmar todas las reservas
+          </button>
+        </div>
+        <div class="numbers-grid" id="adminGrid"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="org-section-title">📜 Historial Completo de Ventas y Reservas</h3>
+        <div style="overflow-x:auto;margin-top:12px;">
+          <table id="tablaHistorial">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                <th>Números</th>
+                <th>Estado</th>
+                <th>Tipo</th>
+                <th class="no-print">Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer"></div>
+  <div id="modalContainer" style="display:none;"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    window.OrgUI = {
+      timerId: null,
+      renderKPIs(rifa, numeros) {
+        const disp = numeros.filter(n => n.estado === 'disponible').length;
+        const res  = numeros.filter(n => n.estado === 'reservado').length;
+        const vend = numeros.filter(n => n.estado === 'vendido').length;
+        const precio = Number(rifa.precio || 0);
+        const totalEst = precio === 0 ? 'GRATIS' : `$${(vend * precio).toFixed(2)}`;
+
+        document.getElementById('kpiDisponibles').textContent = disp;
+        document.getElementById('kpiReservados').textContent  = res;
+        document.getElementById('kpiVendidos').textContent     = vend;
+        document.getElementById('kpiRecaudacion').textContent  = totalEst;
+
+        const btnAll = document.getElementById('btnConfirmarTodas');
+        if (btnAll) {
+          btnAll.disabled = res === 0;
+          btnAll.textContent = res > 0 ? `✅ Confirmar todas las reservas (${res})` : '✅ Sin reservas pendientes';
+        }
+
+        this.startCountdown(rifa.fechaSorteo);
+        this.renderGanadoresWhatsApp(rifa);
+      },
+      startCountdown(fechaSorteo) {
+        clearInterval(this.timerId);
+        const el = document.getElementById('kpiCountdown');
+        if (!fechaSorteo) { el.textContent = 'Sin fecha'; return; }
+        const target = new Date(fechaSorteo).getTime();
+        if (Number.isNaN(target)) { el.textContent = 'Sin fecha'; return; }
+
+        const tick = () => {
+          const diff = target - Date.now();
+          if (diff <= 0) { el.textContent = '¡Sorteo listo!'; clearInterval(this.timerId); return; }
+          const d = Math.floor(diff / 86400000);
+          const h = Math.floor((diff % 86400000) / 3600000);
+          const m = Math.floor((diff % 3600000) / 60000);
+          const s = Math.floor((diff % 60000) / 1000);
+          el.textContent = `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+        };
+        tick();
+        this.timerId = setInterval(tick, 1000);
+      },
+      renderGanadoresWhatsApp(rifa) {
+        const box = document.getElementById('ganadoresNotificarBox');
+        const lista = Array.isArray(rifa.ganadores) && rifa.ganadores.length
+          ? rifa.ganadores
+          : (rifa.ganadorNumero ? [{ puesto: 1, numero: rifa.ganadorNumero, nombre: rifa.ganadorNombre, telefono: rifa.ganadorTelefono }] : []);
+
+        if (!lista.length) { box.innerHTML = ''; return; }
+        box.innerHTML = lista.map(g => {
+          const tel = String(g.telefono || '').replace(/\D/g, '');
+          const msg = encodeURIComponent(
+            `¡Felicidades ${g.nombre || ''}! Ganaste el puesto #${g.puesto} con el número ${g.numero} en "${rifa.nombre}". ` +
+            `Retira tu premio en horario habitual en Puesto #243, 2.º piso, Mercado Municipal José Mascote (Guayaquil).`
+          );
+          const btn = tel
+            ? `<a class="btn-green" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">📲 Notificar por WhatsApp</a>`
+            : `<span style="color:var(--muted);font-size:0.85rem;">Sin teléfono</span>`;
+          return `<div class="ganador-org-card">
+            <div>🏆 <strong>Puesto #${g.puesto}</strong> — Nº <strong>${g.numero}</strong> (${g.nombre || 'Ganador'})</div>
+            ${btn}
+          </div>`;
+        }).join('');
+      }
+    };
+  </script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

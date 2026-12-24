@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Participar en la Rifa — WEB DE LA SUERTE</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="preloader">
+    <div class="preloader-box">
+      <div class="preloader-icon">🍀</div>
+      <div class="preloader-title">WEB DE LA SUERTE</div>
+      <div class="preloader-bar"><div class="preloader-fill"></div></div>
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <a class="brand" href="index.html"><span class="brand-icon">🍀</span> WEB DE LA SUERTE</a>
+    <div class="nav-links">
+      <a href="index.html">← Volver al inicio</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="layout-grid">
+      <div>
+        <!-- CABECERA RIFA + CRONÓMETRO -->
+        <div class="card card-glow rifa-hero-card" id="rifaCard">
+          <div id="rifaImagenBox" style="display:none;"></div>
+
+          <div class="rifa-hero-inner">
+            <div class="rifa-header" style="margin-top:12px;">
+              <div>
+                <div class="rifa-title" id="rifaNombre">Cargando rifa...</div>
+                <div class="rifa-meta">
+                  <span id="rifaId">ID: —</span>
+                  <span id="rifaPrecio">— USD</span>
+                  <span id="rifaReservaInfo">⏱ Reserva válida por 30 min</span>
+                </div>
+              </div>
+              <span class="badge badge-activa" id="rifaEstado">ACTIVA</span>
+            </div>
+
+            <!-- CRONÓMETRO DE SORTEO -->
+            <div class="countdown-box" id="countdownBox" style="display:none;">
+              <div class="countdown-label">🔥 ¡Falta poco para el gran sorteo! 🔥</div>
+              <div class="countdown-timer" id="countdownTimer">
+                <div class="cd-item"><span id="cdDias">00</span><small>Días</small></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-item"><span id="cdHoras">00</span><small>Horas</small></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-item"><span id="cdMin">00</span><small>Min</small></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-item"><span id="cdSeg">00</span><small>Seg</small></div>
+              </div>
+              <div class="countdown-date" id="countdownDate"></div>
+            </div>
+
+            <div class="rifa-desc" id="rifaDesc"></div>
+
+            <!-- ESTADÍSTICAS RÁPIDAS -->
+            <div class="rifa-stats-row">
+              <div class="rifa-stat-box">
+                <span class="stat-icon">🎯</span>
+                <strong id="statDisponibles">0</strong>
+                <small>Disponibles</small>
+              </div>
+              <div class="rifa-stat-box">
+                <span class="stat-icon">🔥</span>
+                <strong id="statVendidos">0</strong>
+                <small>Vendidos</small>
+              </div>
+              <div class="rifa-stat-box">
+                <span class="stat-icon">🏆</span>
+                <strong id="statPremios">1</strong>
+                <small>Premios</small>
+              </div>
+              <div class="rifa-stat-box">
+                <span class="stat-icon">⚡</span>
+                <strong id="statLimite">Sin límite</strong>
+                <small>Por persona</small>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+              <div class="progress-text" id="progressText">0% Vendido</div>
+            </div>
+
+            <div class="grid-hint">✨ ¡Toca tus números de la suerte para agregarlos al carrito!</div>
+            <div class="numbers-grid" id="numbersGrid"></div>
+          </div>
+        </div>
+
+        <!-- RULETA + GANADORES -->
+        <div class="ruleta-wrap" id="ruletaSection">
+          <div class="ruleta-header">
+            <h3>🎰 Sorteo en Vivo — Ruleta de la Suerte</h3>
+            <span class="badge badge-activa">EN TIEMPO REAL</span>
+          </div>
+          <div class="ruleta-marquee">
+            <div class="ruleta-track" id="ruletaTrack"></div>
+          </div>
+          <p class="ruleta-caption">Animación cíclica verificable • Los ganadores se eligen al azar</p>
+          <div id="ganadoresBanner" style="display:none;margin-top:16px;"></div>
+        </div>
+      </div>
+
+      <!-- CARRITO -->
+      <div>
+        <div class="card carrito-card" id="carritoCard">
+          <div class="carrito-header">
+            <span>🛒 Mi Carrito</span>
+            <button class="btn-outline btn-sm" onclick="limpiarCarrito()">✕</button>
+          </div>
+          <div class="cart-list" id="cartList"></div>
+          <div class="cart-total-row">
+            <span>Total a pagar</span>
+            <span class="cart-total" id="cartTotal">$0.00</span>
+          </div>
+          <div class="form-group"><label>Nombre completo *</label><input class="input" id="compradorNombre" placeholder="Ej. María López" /></div>
+          <div class="form-group"><label>Teléfono / WhatsApp *</label><input class="input" id="compradorTelefono" placeholder="Ej. 0991234567" /></div>
+          <div class="form-group"><label>Correo electrónico (opcional)</label><input class="input" id="compradorCorreo" placeholder="correo@ejemplo.com" /></div>
+          <button class="btn-gold btn-whatsapp" onclick="reservarYWhatsApp()">📲 Reservar por WhatsApp</button>
+          <div class="trust-box">
+            <span>🛡️</span>
+            <p>Reserva protegida por 30 minutos. El organizador confirmará tu pago.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/public.js"></script>
+</body>
+</html>
