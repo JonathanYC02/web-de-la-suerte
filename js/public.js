@@ -6,6 +6,8 @@ let pollInterval = null;
 let ruletaResizeTimer = null;
 let RESERVANDO = false;
 let ultimaFirmaRuleta = "";
+let ULTIMO_WA_NUMERO = "";
+let ULTIMO_WA_MENSAJE = "";
 
 const COMPRADOR_STORAGE_KEY = "wdls_comprador_v1";
 
@@ -20,6 +22,11 @@ function escapeHtml(val) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function esUrlImagenSegura(url) {
+  const s = String(url || "").trim();
+  return /^https?:\/\//i.test(s);
 }
 
 function showToast(msg, type = "info") {
@@ -107,6 +114,51 @@ function getEstadoLabel(estado, seleccionado) {
   return compact ? "🔒 VEND." : "🔒 vendido";
 }
 
+function mostrarRespaldoWhatsApp(numero, mensajePlain, urlWa) {
+  ULTIMO_WA_NUMERO = String(numero || "").replace(/\D/g, "");
+  ULTIMO_WA_MENSAJE = String(mensajePlain || "");
+
+  const box = document.getElementById("reservaFallbackBox");
+  const destino = document.getElementById("reservaDestinoTxt");
+  const area = document.getElementById("reservaMensajeCopy");
+  const link = document.getElementById("btnAbrirWaManual");
+  if (!box || !area || !link) return;
+
+  if (destino) {
+    destino.textContent = ULTIMO_WA_NUMERO
+      ? `Número organizador: +${ULTIMO_WA_NUMERO}`
+      : "Número organizador no disponible";
+  }
+  area.value = ULTIMO_WA_MENSAJE;
+  link.href = urlWa || "#";
+  box.style.display = "block";
+}
+
+async function copiarAlPortapapeles(texto, okMsg) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    showToast(okMsg, "success");
+  } catch (_) {
+    const area = document.getElementById("reservaMensajeCopy");
+    if (area) {
+      area.focus();
+      area.select();
+      document.execCommand("copy");
+      showToast(okMsg, "success");
+    }
+  }
+}
+
+function copiarTextoReserva() {
+  if (!ULTIMO_WA_MENSAJE) return showToast("No hay mensaje para copiar.", "error");
+  copiarAlPortapapeles(ULTIMO_WA_MENSAJE, "Mensaje copiado.");
+}
+
+function copiarNumeroOrganizador() {
+  if (!ULTIMO_WA_NUMERO) return showToast("No hay número para copiar.", "error");
+  copiarAlPortapapeles(ULTIMO_WA_NUMERO, "Número copiado.");
+}
+
 async function cargarRifa({ silent = false } = {}) {
   const idRifa = getParam("rifa");
   if (!idRifa) {
@@ -163,7 +215,7 @@ function renderRifa() {
 
   const imgBox = document.getElementById("rifaImagenBox");
   if (imgBox) {
-    if (RIFA_ACTUAL.imagenUrl) {
+    if (esUrlImagenSegura(RIFA_ACTUAL.imagenUrl)) {
       imgBox.style.display = "block";
       imgBox.innerHTML = `<img src="${escapeHtml(RIFA_ACTUAL.imagenUrl)}" alt="Premio" class="rifa-banner-img" />`;
     } else {
@@ -273,21 +325,26 @@ async function reservarYWhatsApp() {
 
     const precio = Number(RIFA_ACTUAL.precio || 0);
     const total = numsSnapshot.length * precio;
-    const texto = encodeURIComponent(
+    const mensajePlain =
       `Deseo reservar estos números, espero confirmación.\n` +
       `Rifa: "${RIFA_ACTUAL.nombre}" (ID: ${RIFA_ACTUAL.idRifa})\n` +
       `🎟 Números: ${numsSnapshot.join(", ")}\n` +
       `💰 Total: ${precio === 0 ? "GRATIS ($0.00)" : "$" + total.toFixed(2) + " USD"}\n` +
       `👤 Nombre: ${nombre}\n📱 Teléfono: ${telefono}\n` +
       (correo ? `📧 Correo: ${correo}\n` : "") +
-      `📍 Retiro de premios: horario habitual en Puesto #243, 2.º piso, Mercado Municipal José Mascote (Guayaquil).`
-    );
+      `📍 Retiro de premios: horario habitual en Puesto #243, 2.º piso, Mercado Municipal José Mascote (Guayaquil).`;
 
-    if (res.whatsappOrganizador) {
-      const urlWa = `https://wa.me/${res.whatsappOrganizador}?text=${texto}`;
+    const texto = encodeURIComponent(mensajePlain);
+    const urlWa = res.whatsappOrganizador
+      ? `https://wa.me/${res.whatsappOrganizador}?text=${texto}`
+      : "";
+
+    mostrarRespaldoWhatsApp(res.whatsappOrganizador, mensajePlain, urlWa);
+
+    if (urlWa) {
       const win = window.open(urlWa, "_blank", "noopener,noreferrer");
       if (!win) {
-        showToast("Reserva lista. Si no abrió WhatsApp, revisa bloqueadores de ventanas.", "info");
+        showToast("Reserva lista. Usa 'Copiar mensaje' y 'Copiar número' abajo.", "info");
       }
     }
 
@@ -410,5 +467,7 @@ document.addEventListener("DOMContentLoaded", cargarCompradorGuardado);
 cargarCompradorGuardado();
 cargarRifa();
 pollInterval = setInterval(() => {
-  if (RIFA_ACTUAL && RIFA_ACTUAL.estado === "activa") cargarRifa({ silent: true });
+  if (!document.hidden && RIFA_ACTUAL && RIFA_ACTUAL.estado === "activa") {
+    cargarRifa({ silent: true });
+  }
 }, 15000);
