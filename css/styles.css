@@ -73,16 +73,20 @@ body {
   transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
 }
 .btn-outline:hover { background: rgba(234,179,8,0.1); }
+.btn-outline:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .btn-green {
   background: var(--green); color: #052e16; font-weight: 700; border: none;
   border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 0.85rem;
   text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
 }
+.btn-green:disabled { opacity: 0.55; cursor: not-allowed; }
+
 .btn-danger {
   background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4);
   border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 0.85rem;
 }
+.btn-danger:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ───────────── CONTENEDOR Y GRID ───────────── */
 .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
@@ -235,7 +239,7 @@ body {
 }
 .num-btn.seleccionado .status { color: #34d399; }
 
-/* ───────────── CARRITO ───────────── */
+/* ───────────── CARRITO Y DATOS BANCARIOS ───────────── */
 .cart-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; min-height: 36px; }
 .chip {
   background: #1e293b; border: 1px solid #334155; border-radius: 8px;
@@ -246,6 +250,11 @@ body {
   padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 8px;
 }
 .cart-total { font-size: 1.35rem; font-weight: 800; color: var(--gold-light); }
+
+#bancoBox {
+  border-color: rgba(234, 179, 8, 0.28);
+  background: linear-gradient(180deg, #121c33 0%, #0d1526 100%);
+}
 
 /* ───────────── FORMULARIOS ───────────── */
 .form-group { margin-bottom: 14px; }
@@ -315,7 +324,7 @@ body {
 }
 
 /* ───────────── TABLAS HISTORIAL ───────────── */
-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); }
 th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
 tr:hover td { background: rgba(255,255,255,0.02); }
@@ -481,6 +490,6 @@ tr:hover td { background: rgba(255,255,255,0.02); }
   body { background: #fff !important; color: #000 !important; }
   .navbar, .no-print, .btn-gold, .btn-outline, .btn-green, .btn-danger, #preloader, #toastContainer, #modalContainer { display: none !important; }
   .card { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; color: #000 !important; }
-  table { color: #000 !important; }
+  table { color: #000 !important; min-width: 0; }
   th, td { border-bottom: 1px solid #999 !important; }
 }

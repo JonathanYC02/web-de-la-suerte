@@ -4,6 +4,9 @@ let SELECCIONADOS = [];
 let countdownInterval = null;
 let pollInterval = null;
 let ruletaResizeTimer = null;
+let RESERVANDO = false;
+
+const COMPRADOR_STORAGE_KEY = "wdls_comprador_v1";
 
 function getParam(name) { return new URLSearchParams(window.location.search).get(name); }
 
@@ -24,6 +27,63 @@ function ocultarPreloader() {
   setTimeout(() => pre.remove(), 500);
 }
 
+function cargarCompradorGuardado() {
+  try {
+    const raw = localStorage.getItem(COMPRADOR_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    const nombreEl = document.getElementById("compradorNombre");
+    const telEl = document.getElementById("compradorTelefono");
+    const correoEl = document.getElementById("compradorCorreo");
+    if (nombreEl && !nombreEl.value && saved.nombre) nombreEl.value = saved.nombre;
+    if (telEl && !telEl.value && saved.telefono) telEl.value = saved.telefono;
+    if (correoEl && !correoEl.value && saved.correo) correoEl.value = saved.correo;
+  } catch (_) {}
+}
+
+function guardarComprador(nombre, telefono, correo) {
+  try {
+    localStorage.setItem(COMPRADOR_STORAGE_KEY, JSON.stringify({
+      nombre: nombre || "",
+      telefono: telefono || "",
+      correo: correo || ""
+    }));
+  } catch (_) {}
+}
+
+function renderDatosBancarios(rifa) {
+  const box = document.getElementById("bancoBox") || document.getElementById("datosPagoBox");
+  if (!box || !rifa) return;
+
+  const precio = Number(rifa.precio || 0);
+  const tieneDatos = Boolean(rifa.banco || rifa.cuenta || rifa.cedula || rifa.titular);
+
+  if (precio <= 0 || !tieneDatos) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  box.style.display = "block";
+  box.innerHTML = `
+    <div style="font-weight:800;color:var(--gold-light);margin-bottom:6px;">🏦 Datos para Transferencia</div>
+    <div style="font-size:0.86rem;color:#cbd5e1;line-height:1.5;">
+      ${rifa.banco ? `<div><strong>Banco:</strong> ${rifa.banco}</div>` : ""}
+      ${rifa.cuenta ? `<div><strong>Cuenta:</strong> ${rifa.cuenta}</div>` : ""}
+      ${rifa.cedula ? `<div><strong>Cédula / RUC:</strong> ${rifa.cedula}</div>` : ""}
+      ${rifa.titular ? `<div><strong>Titular:</strong> ${rifa.titular}</div>` : ""}
+    </div>
+  `;
+}
+
+function setEstadoBotonReserva(ocupado) {
+  const btn = document.querySelector(".btn-whatsapp");
+  if (!btn) return;
+  if (!btn.dataset.defaultText) btn.dataset.defaultText = btn.textContent.trim();
+  btn.disabled = ocupado;
+  btn.textContent = ocupado ? "⏳ Reservando..." : btn.dataset.defaultText;
+}
+
 async function cargarRifa({ silent = false } = {}) {
   const idRifa = getParam("rifa");
   if (!idRifa) {
@@ -40,12 +100,12 @@ async function cargarRifa({ silent = false } = {}) {
   RIFA_ACTUAL = res.rifa;
   NUMEROS = res.numeros || [];
 
-  // Conserva solo números que sigan disponibles para no pisar el carrito durante el polling
   const disponiblesSet = new Set(NUMEROS.filter(n => n.estado === "disponible").map(n => n.numero));
   SELECCIONADOS = SELECCIONADOS.filter(n => disponiblesSet.has(n));
 
   renderRifa();
   renderCarrito();
+  renderDatosBancarios(RIFA_ACTUAL);
   iniciarCronometro();
   renderRuleta();
   ocultarPreloader();
@@ -134,39 +194,51 @@ function limpiarCarrito() {
 }
 
 async function reservarYWhatsApp() {
+  if (RESERVANDO) return;
   if (!SELECCIONADOS.length) return showToast("Selecciona al menos un número.", "error");
+
   const nombre = document.getElementById("compradorNombre").value.trim();
   const telefono = document.getElementById("compradorTelefono").value.trim();
   const correo = document.getElementById("compradorCorreo").value.trim();
   if (!nombre || !telefono) return showToast("Ingresa tu nombre y teléfono.", "error");
 
-  const numsSnapshot = [...SELECCIONADOS];
-  const res = await API.request("reservar", {
-    idRifa: RIFA_ACTUAL.idRifa, numeros: numsSnapshot, nombre, telefono, correo
-  });
-  if (!res.ok) {
-    showToast(res.error || "No se pudo reservar", "error");
-    cargarRifa({ silent: true });
-    return;
-  }
+  RESERVANDO = true;
+  setEstadoBotonReserva(true);
 
-  const precio = Number(RIFA_ACTUAL.precio || 0);
-  const total = numsSnapshot.length * precio;
-  const texto = encodeURIComponent(
-    `Deseo reservar estos números, espero confirmación.\n` +
-    `Rifa: "${RIFA_ACTUAL.nombre}" (ID: ${RIFA_ACTUAL.idRifa})\n` +
-    `🎟 Números: ${numsSnapshot.join(", ")}\n` +
-    `💰 Total: ${precio === 0 ? "GRATIS ($0.00)" : "$" + total.toFixed(2) + " USD"}\n` +
-    `👤 Nombre: ${nombre}\n📱 Teléfono: ${telefono}\n` +
-    (correo ? `📧 Correo: ${correo}\n` : "") +
-    `📍 Retiro de premios: horario habitual en Puesto #243, 2.º piso, Mercado Municipal José Mascote (Guayaquil).`
-  );
-  if (res.whatsappOrganizador) {
-    window.open(`https://wa.me/${res.whatsappOrganizador}?text=${texto}`, "_blank");
+  const numsSnapshot = [...SELECCIONADOS];
+  try {
+    const res = await API.request("reservar", {
+      idRifa: RIFA_ACTUAL.idRifa, numeros: numsSnapshot, nombre, telefono, correo
+    });
+    if (!res.ok) {
+      showToast(res.error || "No se pudo reservar", "error");
+      await cargarRifa({ silent: true });
+      return;
+    }
+
+    guardarComprador(nombre, telefono, correo);
+
+    const precio = Number(RIFA_ACTUAL.precio || 0);
+    const total = numsSnapshot.length * precio;
+    const texto = encodeURIComponent(
+      `Deseo reservar estos números, espero confirmación.\n` +
+      `Rifa: "${RIFA_ACTUAL.nombre}" (ID: ${RIFA_ACTUAL.idRifa})\n` +
+      `🎟 Números: ${numsSnapshot.join(", ")}\n` +
+      `💰 Total: ${precio === 0 ? "GRATIS ($0.00)" : "$" + total.toFixed(2) + " USD"}\n` +
+      `👤 Nombre: ${nombre}\n📱 Teléfono: ${telefono}\n` +
+      (correo ? `📧 Correo: ${correo}\n` : "") +
+      `📍 Retiro de premios: horario habitual en Puesto #243, 2.º piso, Mercado Municipal José Mascote (Guayaquil).`
+    );
+    if (res.whatsappOrganizador) {
+      window.open(`https://wa.me/${res.whatsappOrganizador}?text=${texto}`, "_blank");
+    }
+    showToast("Reserva enviada. Espera confirmación.", "success");
+    SELECCIONADOS = [];
+    await cargarRifa({ silent: true });
+  } finally {
+    RESERVANDO = false;
+    setEstadoBotonReserva(false);
   }
-  showToast("Reserva enviada. Espera confirmación.", "success");
-  SELECCIONADOS = [];
-  await cargarRifa({ silent: true });
 }
 
 /* ───────────── CRONÓMETRO ───────────── */
@@ -228,7 +300,6 @@ function renderRuleta() {
   const itemApproxWidth = window.innerWidth <= 480 ? 58 : (window.innerWidth <= 768 ? 64 : 80);
   const baseWidth = Math.max(base.length * itemApproxWidth, 120);
 
-  // Al menos 2 repeticiones por mitad (>= 4x total) para que el bucle -50% cubra > 2x el ancho visible
   const halfReps = Math.max(2, Math.ceil((containerWidth * 1.5) / baseWidth));
   const halfBlock = [];
   for (let i = 0; i < halfReps; i++) halfBlock.push(...base);
@@ -263,6 +334,8 @@ window.addEventListener("resize", () => {
   ruletaResizeTimer = setTimeout(renderRuleta, 200);
 });
 
+document.addEventListener("DOMContentLoaded", cargarCompradorGuardado);
+cargarCompradorGuardado();
 cargarRifa();
 pollInterval = setInterval(() => {
   if (RIFA_ACTUAL && RIFA_ACTUAL.estado === "activa") cargarRifa({ silent: true });
