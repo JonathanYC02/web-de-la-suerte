@@ -110,44 +110,50 @@
       <!-- CARRITO -->
       <div>
         <div class="card carrito-card" id="carritoCard">
-            <div class="carrito-header">
-              <span>🛒 Mi Carrito</span>
-              <button type="button" class="btn-outline btn-sm" aria-label="Limpiar carrito" onclick="limpiarCarrito()">✕</button>
-            </div>
+          <div class="carrito-header">
+            <span>🛒 Mi Carrito</span>
+            <button type="button" class="btn-outline btn-sm" aria-label="Limpiar carrito" onclick="limpiarCarrito()">✕</button>
+          </div>
+          <div class="cart-list" id="cartList"></div>
+          <div class="cart-total-row">
+            <span>Total a pagar</span>
+            <span class="cart-total" id="cartTotal">$0.00</span>
+          </div>
 
-            <!-- Inputs con for/id -->
-            <div class="form-group">
-              <label for="compradorNombre">Nombre completo *</label>
-              <input class="input" id="compradorNombre" autocomplete="name" placeholder="Ej. María López" />
-            </div>
-            <div class="form-group">
-              <label for="compradorTelefono">Teléfono / WhatsApp *</label>
-              <input class="input" id="compradorTelefono" type="tel" autocomplete="tel" placeholder="Ej. 0991234567" />
-            </div>
-            <div class="form-group">
-              <label for="compradorCorreo">Correo electrónico (opcional)</label>
-              <input class="input" id="compradorCorreo" type="email" autocomplete="email" placeholder="correo@ejemplo.com" />
-            </div>
+          <div class="form-group">
+            <label for="compradorNombre">Nombre completo *</label>
+            <input class="input" id="compradorNombre" autocomplete="name" placeholder="Ej. María López" />
+          </div>
+          <div class="form-group">
+            <label for="compradorTelefono">Teléfono / WhatsApp *</label>
+            <input class="input" id="compradorTelefono" type="tel" autocomplete="tel" placeholder="Ej. 0991234567" />
+          </div>
+          <div class="form-group">
+            <label for="compradorCorreo">Correo electrónico (opcional)</label>
+            <input class="input" id="compradorCorreo" type="email" autocomplete="email" placeholder="correo@ejemplo.com" />
+          </div>
 
-            <!-- Botón principal -->
-            <button type="button" class="btn-gold btn-whatsapp" onclick="reservarYWhatsApp()">📲 Reservar por WhatsApp</button>
+          <button type="button" class="btn-gold btn-whatsapp" onclick="reservarYWhatsApp()">📲 Reservar por WhatsApp</button>
 
-            <!-- Respaldo WhatsApp -->
-            <div id="reservaFallbackBox" class="card" style="display:none;margin-top:12px;padding:12px;background:#0b1222;">
-              <div style="font-weight:800;color:var(--gold-light);font-size:0.9rem;margin-bottom:6px;">
-                📋 ¿Tienes dos WhatsApp o se cerró? Envía manual
-              </div>
-              <div id="reservaDestinoTxt" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;"></div>
-              <label for="reservaMensajeCopy" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Mensaje de reserva para copiar</label>
-              <textarea id="reservaMensajeCopy" class="input" rows="5" readonly style="font-size:0.8rem;margin-bottom:8px;"></textarea>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn-outline btn-sm" onclick="copiarTextoReserva()">Copiar mensaje</button>
-                <button type="button" class="btn-outline btn-sm" onclick="copiarNumeroOrganizador()">Copiar número</button>
-                <a id="btnAbrirWaManual" href="#" class="btn-green btn-sm" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
-              </div>
+          <div class="trust-box">
+            <span>🛡️</span>
+            <p>Reserva protegida por 30 minutos. El organizador confirmará tu pago.</p>
+          </div>
+
+          <!-- Respaldo WhatsApp -->
+          <div id="reservaFallbackBox" class="card" style="display:none;margin-top:12px;padding:12px;background:#0b1222;">
+            <div style="font-weight:800;color:var(--gold-light);font-size:0.9rem;margin-bottom:6px;">
+              📋 ¿Tienes dos WhatsApp o se cerró? Envía manual
             </div>
-
-
+            <div id="reservaDestinoTxt" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;"></div>
+            <label for="reservaMensajeCopy" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Mensaje de reserva para copiar</label>
+            <textarea id="reservaMensajeCopy" class="input" rows="5" readonly style="font-size:0.8rem;margin-bottom:8px;"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-outline btn-sm" onclick="copiarTextoReserva()">Copiar mensaje</button>
+              <button type="button" class="btn-outline btn-sm" onclick="copiarNumeroOrganizador()">Copiar número</button>
+              <a id="btnAbrirWaManual" href="#" class="btn-green btn-sm" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+            </div>
+          </div>
         </div>
         <div id="bancoBox" class="card" style="display:none;margin-top:14px;"></div>
       </div>
@@ -155,8 +161,8 @@
   </main>
 
   <div id="toastContainer"></div>
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/public.js"></script>
+  <script src="js/config.js?v=20261224"></script>
+  <script src="js/api.js?v=20261224"></script>
+  <script src="js/public.js?v=20261224"></script>
 </body>
 </html>
