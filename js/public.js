@@ -5,10 +5,22 @@ let countdownInterval = null;
 let pollInterval = null;
 let ruletaResizeTimer = null;
 let RESERVANDO = false;
+let ultimaFirmaRuleta = "";
 
 const COMPRADOR_STORAGE_KEY = "wdls_comprador_v1";
 
-function getParam(name) { return new URLSearchParams(window.location.search).get(name); }
+function getParam(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function showToast(msg, type = "info") {
   const cont = document.getElementById("toastContainer");
@@ -17,7 +29,10 @@ function showToast(msg, type = "info") {
   t.className = "toast " + type;
   t.textContent = msg;
   cont.appendChild(t);
-  setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 400); }, 3500);
+  setTimeout(() => {
+    t.style.opacity = "0";
+    setTimeout(() => t.remove(), 400);
+  }, 3500);
 }
 
 function ocultarPreloader() {
@@ -68,10 +83,10 @@ function renderDatosBancarios(rifa) {
   box.innerHTML = `
     <div style="font-weight:800;color:var(--gold-light);margin-bottom:6px;">🏦 Datos para Transferencia</div>
     <div style="font-size:0.86rem;color:#cbd5e1;line-height:1.5;">
-      ${rifa.banco ? `<div><strong>Banco:</strong> ${rifa.banco}</div>` : ""}
-      ${rifa.cuenta ? `<div><strong>Cuenta:</strong> ${rifa.cuenta}</div>` : ""}
-      ${rifa.cedula ? `<div><strong>Cédula / RUC:</strong> ${rifa.cedula}</div>` : ""}
-      ${rifa.titular ? `<div><strong>Titular:</strong> ${rifa.titular}</div>` : ""}
+      ${rifa.banco ? `<div><strong>Banco:</strong> ${escapeHtml(rifa.banco)}</div>` : ""}
+      ${rifa.cuenta ? `<div><strong>Cuenta:</strong> ${escapeHtml(rifa.cuenta)}</div>` : ""}
+      ${rifa.cedula ? `<div><strong>Cédula / RUC:</strong> ${escapeHtml(rifa.cedula)}</div>` : ""}
+      ${rifa.titular ? `<div><strong>Titular:</strong> ${escapeHtml(rifa.titular)}</div>` : ""}
     </div>
   `;
 }
@@ -84,38 +99,65 @@ function setEstadoBotonReserva(ocupado) {
   btn.textContent = ocupado ? "⏳ Reservando..." : btn.dataset.defaultText;
 }
 
+function getEstadoLabel(estado, seleccionado) {
+  const compact = window.innerWidth <= 480;
+  if (seleccionado) return compact ? "✅ ELEG." : "✅ ELEGIDO";
+  if (estado === "disponible") return compact ? "✨ LIBRE" : "✨ disponible";
+  if (estado === "reservado") return compact ? "⏳ RES." : "⏳ reservado";
+  return compact ? "🔒 VEND." : "🔒 vendido";
+}
+
 async function cargarRifa({ silent = false } = {}) {
   const idRifa = getParam("rifa");
   if (!idRifa) {
-    document.getElementById("rifaNombre").textContent = "Falta parámetro ?rifa=ID";
+    const titleEl = document.getElementById("rifaNombre");
+    if (titleEl) titleEl.textContent = "Falta parámetro ?rifa=ID";
     ocultarPreloader();
     return;
   }
+
   const res = await API.request("getRifaPublica", { idRifa });
   if (!res.ok) {
-    if (!silent) document.getElementById("rifaNombre").textContent = res.error || "Rifa no encontrada";
+    if (!silent) {
+      const titleEl = document.getElementById("rifaNombre");
+      if (titleEl) titleEl.textContent = res.error || "Rifa no encontrada";
+    }
     ocultarPreloader();
     return;
   }
+
+  const fechaAnterior = RIFA_ACTUAL ? RIFA_ACTUAL.fechaSorteo : "";
   RIFA_ACTUAL = res.rifa;
   NUMEROS = res.numeros || [];
 
-  const disponiblesSet = new Set(NUMEROS.filter(n => n.estado === "disponible").map(n => n.numero));
-  SELECCIONADOS = SELECCIONADOS.filter(n => disponiblesSet.has(n));
+  const disponiblesSet = new Set(
+    NUMEROS.filter(n => n.estado === "disponible").map(n => String(n.numero))
+  );
+  SELECCIONADOS = SELECCIONADOS.filter(n => disponiblesSet.has(String(n)));
 
   renderRifa();
   renderCarrito();
   renderDatosBancarios(RIFA_ACTUAL);
-  iniciarCronometro();
-  renderRuleta();
+
+  if (!countdownInterval || fechaAnterior !== (RIFA_ACTUAL.fechaSorteo || "")) {
+    iniciarCronometro();
+  }
+
+  const firmaActual = `${RIFA_ACTUAL.estado}|${NUMEROS.length}|${(RIFA_ACTUAL.ganadores || []).map(g => g.numero).join(",")}`;
+  if (firmaActual !== ultimaFirmaRuleta) {
+    ultimaFirmaRuleta = firmaActual;
+    renderRuleta();
+  }
+
   ocultarPreloader();
 }
 
 function renderRifa() {
-  document.getElementById("rifaNombre").textContent = RIFA_ACTUAL.nombre;
-  document.getElementById("rifaId").textContent = "ID: #" + RIFA_ACTUAL.idRifa;
+  document.getElementById("rifaNombre").textContent = RIFA_ACTUAL.nombre || "";
+  document.getElementById("rifaId").textContent = "ID: #" + (RIFA_ACTUAL.idRifa || "");
   const precio = Number(RIFA_ACTUAL.precio || 0);
-  document.getElementById("rifaPrecio").textContent = precio === 0 ? "GRATIS ($0.00)" : "$" + precio.toFixed(2) + " USD";
+  document.getElementById("rifaPrecio").textContent =
+    precio === 0 ? "GRATIS ($0.00)" : "$" + precio.toFixed(2) + " USD";
   document.getElementById("rifaDesc").textContent = RIFA_ACTUAL.descripcion || "";
   document.getElementById("rifaEstado").textContent = (RIFA_ACTUAL.estado || "activa").toUpperCase();
 
@@ -123,8 +165,11 @@ function renderRifa() {
   if (imgBox) {
     if (RIFA_ACTUAL.imagenUrl) {
       imgBox.style.display = "block";
-      imgBox.innerHTML = `<img src="${RIFA_ACTUAL.imagenUrl}" alt="Premio" class="rifa-banner-img" />`;
-    } else imgBox.style.display = "none";
+      imgBox.innerHTML = `<img src="${escapeHtml(RIFA_ACTUAL.imagenUrl)}" alt="Premio" class="rifa-banner-img" />`;
+    } else {
+      imgBox.style.display = "none";
+      imgBox.innerHTML = "";
+    }
   }
 
   const total = NUMEROS.length || 1;
@@ -136,7 +181,8 @@ function renderRifa() {
   document.getElementById("statDisponibles").textContent = disponibles;
   document.getElementById("statVendidos").textContent = vendidos;
   document.getElementById("statPremios").textContent = RIFA_ACTUAL.cantidadPremios || 1;
-  document.getElementById("statLimite").textContent = RIFA_ACTUAL.limitePorPersona > 0 ? RIFA_ACTUAL.limitePorPersona : "Sin límite";
+  document.getElementById("statLimite").textContent =
+    RIFA_ACTUAL.limitePorPersona > 0 ? RIFA_ACTUAL.limitePorPersona : "Sin límite";
 
   document.getElementById("progressFill").style.width = pct + "%";
   document.getElementById("progressText").textContent =
@@ -145,13 +191,13 @@ function renderRifa() {
   const grid = document.getElementById("numbersGrid");
   grid.innerHTML = "";
   NUMEROS.forEach(n => {
+    const numStr = String(n.numero);
     const btn = document.createElement("div");
-    const sel = SELECCIONADOS.includes(n.numero);
+    const sel = SELECCIONADOS.includes(numStr);
     btn.className = `num-btn ${n.estado}${sel ? " seleccionado" : ""}`;
-    const icon = sel ? "✅" : (n.estado === "disponible" ? "✨" : (n.estado === "reservado" ? "⏳" : "🔒"));
-    btn.innerHTML = `<span class="num">${n.numero}</span><span class="status">${icon} ${sel ? "ELEGIDO" : n.estado}</span>`;
+    btn.innerHTML = `<span class="num">${escapeHtml(numStr)}</span><span class="status">${getEstadoLabel(n.estado, sel)}</span>`;
     if (n.estado === "disponible" && RIFA_ACTUAL.estado === "activa") {
-      btn.onclick = () => toggleNumero(n.numero);
+      btn.onclick = () => toggleNumero(numStr);
     }
     grid.appendChild(btn);
   });
@@ -162,12 +208,13 @@ function renderRifa() {
 }
 
 function toggleNumero(num) {
-  const idx = SELECCIONADOS.indexOf(num);
+  const numStr = String(num);
+  const idx = SELECCIONADOS.indexOf(numStr);
   if (idx === -1) {
     if (RIFA_ACTUAL.limitePorPersona > 0 && SELECCIONADOS.length >= RIFA_ACTUAL.limitePorPersona) {
       return showToast(`Máximo ${RIFA_ACTUAL.limitePorPersona} números por persona.`, "error");
     }
-    SELECCIONADOS.push(num);
+    SELECCIONADOS.push(numStr);
   } else {
     SELECCIONADOS.splice(idx, 1);
   }
@@ -180,11 +227,12 @@ function renderCarrito() {
   if (!SELECCIONADOS.length) {
     list.innerHTML = `<span style="color:var(--muted);font-size:0.85rem;">Ningún número seleccionado aún</span>`;
   } else {
-    list.innerHTML = SELECCIONADOS.map(n => `<span class="chip">🎟 ${n}</span>`).join("");
+    list.innerHTML = SELECCIONADOS.map(n => `<span class="chip">🎟 ${escapeHtml(n)}</span>`).join("");
   }
   const precio = Number(RIFA_ACTUAL ? RIFA_ACTUAL.precio || 0 : 0);
   const total = SELECCIONADOS.length * precio;
-  document.getElementById("cartTotal").textContent = precio === 0 ? "GRATIS ($0.00)" : "$" + total.toFixed(2);
+  document.getElementById("cartTotal").textContent =
+    precio === 0 ? "GRATIS ($0.00)" : "$" + total.toFixed(2);
 }
 
 function limpiarCarrito() {
@@ -208,8 +256,13 @@ async function reservarYWhatsApp() {
   const numsSnapshot = [...SELECCIONADOS];
   try {
     const res = await API.request("reservar", {
-      idRifa: RIFA_ACTUAL.idRifa, numeros: numsSnapshot, nombre, telefono, correo
+      idRifa: RIFA_ACTUAL.idRifa,
+      numeros: numsSnapshot,
+      nombre,
+      telefono,
+      correo
     });
+
     if (!res.ok) {
       showToast(res.error || "No se pudo reservar", "error");
       await cargarRifa({ silent: true });
@@ -229,9 +282,15 @@ async function reservarYWhatsApp() {
       (correo ? `📧 Correo: ${correo}\n` : "") +
       `📍 Retiro de premios: horario habitual en Puesto #243, 2.º piso, Mercado Municipal José Mascote (Guayaquil).`
     );
+
     if (res.whatsappOrganizador) {
-      window.open(`https://wa.me/${res.whatsappOrganizador}?text=${texto}`, "_blank");
+      const urlWa = `https://wa.me/${res.whatsappOrganizador}?text=${texto}`;
+      const win = window.open(urlWa, "_blank", "noopener,noreferrer");
+      if (!win) {
+        showToast("Reserva lista. Si no abrió WhatsApp, revisa bloqueadores de ventanas.", "info");
+      }
     }
+
     showToast("Reserva enviada. Espera confirmación.", "success");
     SELECCIONADOS = [];
     await cargarRifa({ silent: true });
@@ -243,13 +302,22 @@ async function reservarYWhatsApp() {
 
 /* ───────────── CRONÓMETRO ───────────── */
 function iniciarCronometro() {
-  if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+  if (countdownInterval) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
   const box = document.getElementById("countdownBox");
   if (!box) return;
-  if (!RIFA_ACTUAL || !RIFA_ACTUAL.fechaSorteo) { box.style.display = "none"; return; }
+  if (!RIFA_ACTUAL || !RIFA_ACTUAL.fechaSorteo) {
+    box.style.display = "none";
+    return;
+  }
 
   const target = new Date(RIFA_ACTUAL.fechaSorteo).getTime();
-  if (Number.isNaN(target)) { box.style.display = "none"; return; }
+  if (Number.isNaN(target)) {
+    box.style.display = "none";
+    return;
+  }
 
   box.style.display = "block";
   const fechaEl = document.getElementById("countdownDate");
@@ -289,13 +357,15 @@ function renderRuleta() {
     track.classList.add("finalizada");
     track.style.removeProperty("--ruleta-dur");
     track.innerHTML = RIFA_ACTUAL.ganadores.map((g, i) =>
-      `<div class="ruleta-item ${i === 0 ? "active" : ""}">${g.numero}</div>`
+      `<div class="ruleta-item ${i === 0 ? "active" : ""}">${escapeHtml(g.numero)}</div>`
     ).join("");
     return;
   }
 
   track.classList.remove("finalizada");
-  const base = NUMEROS.length ? NUMEROS.map(n => n.numero) : ["01","02","03","04","05","06","07","08","09"];
+  const base = NUMEROS.length
+    ? NUMEROS.map(n => String(n.numero))
+    : ["01", "02", "03", "04", "05", "06", "07", "08", "09"];
   const containerWidth = (track.parentElement && track.parentElement.clientWidth) || window.innerWidth || 800;
   const itemApproxWidth = window.innerWidth <= 480 ? 58 : (window.innerWidth <= 768 ? 64 : 80);
   const baseWidth = Math.max(base.length * itemApproxWidth, 120);
@@ -305,7 +375,7 @@ function renderRuleta() {
   for (let i = 0; i < halfReps; i++) halfBlock.push(...base);
 
   const fullLoop = [...halfBlock, ...halfBlock];
-  track.innerHTML = fullLoop.map(num => `<div class="ruleta-item">${num}</div>`).join("");
+  track.innerHTML = fullLoop.map(num => `<div class="ruleta-item">${escapeHtml(num)}</div>`).join("");
 
   const dur = Math.min(90, Math.max(18, halfBlock.length * 0.45));
   track.style.setProperty("--ruleta-dur", `${dur}s`);
@@ -314,7 +384,6 @@ function renderRuleta() {
   track.classList.add("animating");
 }
 
-/* Ganadores solo lectura (sin botón de WhatsApp en vista pública) */
 function mostrarGanadoresPublico(ganadores) {
   const banner = document.getElementById("ganadoresBanner");
   if (!banner) return;
@@ -322,16 +391,19 @@ function mostrarGanadoresPublico(ganadores) {
   banner.innerHTML = `<h3 class="ganadores-title">🏆 ¡Tenemos Ganadores! 🏆</h3>` +
     ganadores.map(g => `
       <div class="card card-glow ganador-card">
-        <div class="ganador-puesto">🏆 Puesto #${g.puesto}</div>
-        <div class="ganador-numero">${g.numero}</div>
-        <div class="ganador-nombre">${g.nombre}</div>
+        <div class="ganador-puesto">🏆 Puesto #${escapeHtml(g.puesto)}</div>
+        <div class="ganador-numero">${escapeHtml(g.numero)}</div>
+        <div class="ganador-nombre">${escapeHtml(g.nombre)}</div>
       </div>
     `).join("");
 }
 
 window.addEventListener("resize", () => {
   clearTimeout(ruletaResizeTimer);
-  ruletaResizeTimer = setTimeout(renderRuleta, 200);
+  ruletaResizeTimer = setTimeout(() => {
+    renderRifa();
+    renderRuleta();
+  }, 200);
 });
 
 document.addEventListener("DOMContentLoaded", cargarCompradorGuardado);
